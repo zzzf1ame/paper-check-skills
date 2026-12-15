@@ -20,20 +20,21 @@ Publishers run mechanical checks on the PDF text layer. Simulate those checks yo
    text = "\n".join((p.extract_text() or "") for p in PdfReader("paper.pdf").pages)
    ```
 
-2. **For each float number** (`Table 1`, `Figure 2`, `Algorithm 1`, ...) verify three independent things:
+2. **For each float number** (`Table 1` / `Tab. 1`, `Figure 2` / `Fig. 2`, `Algorithm 1` / `Alg. 1`, including subfigures like `Figure 2a` and plural/range citations like `Tables 1–3`) verify three independent things:
 
    | check | what it means |
    |---|---|
-   | **caption** | some line starts with `Table 2:` or `Table 2.` |
-   | **callout** | the number appears at least twice overall — once for the caption, at least once in body text |
-   | **searchable** | the exact string `Table 2` occurs **within a single line** of the raw extracted text (what Ctrl+F actually sees) |
+   | **caption** | a caption line exists (e.g. `Table 2:`, `Fig. 2.`, `Table 2 —`, or a standalone `Table 2` header) |
+   | **callout** | at least one reference occurs in the body text outside the caption |
+   | **searchable** | an intact body callout occurs **within a single line** of the raw extracted text (what Ctrl+F actually sees) |
 
 3. **Grade searchability failures**:
    - complete word broken across a line break (`Table\n2`) → WARN: some PDF viewers still find it
-   - hyphenated break that only re-joins after stripping line breaks (`Ta-ble 2`) → **FAIL**: searchers and publisher scripts cannot see it at all
+   - hyphenated break that only re-joins after stripping line breaks (`Ta-\nble 2`, including soft hyphens) → **FAIL**: searchers and publisher scripts cannot see it at all
 4. **Check numbering continuity**: `Figure 1` and `Figure 3` with no `Figure 2` means a float was deleted without renumbering — reviewers notice.
-5. **Fix FAILs in the LaTeX source**: a callout that lands on a line-break position must be pinned with `\mbox{Table~\ref{tab:main}}` so TeX cannot hyphenate it. Recompile and re-check.
-6. **Every float needs a body callout**. A table that is never referenced from the text is treated by reviewers as data padding. Add a sentence that cites it and says what it shows.
+5. **Spot-check patterns outside the default parser**: Roman numerals (`TABLE I`), supplementary/appendix floats (`Table S1`, `Fig. A2`), non-English labels (`表 1`, `图 1`), and tightly packed two-column layouts where `pypdf` merges columns on one line should be spot-checked directly.
+6. **Fix FAILs in the LaTeX source**: a callout that lands on a line-break position must be pinned with `\mbox{Table~\ref{tab:main}}` so TeX cannot hyphenate it. Recompile and re-check.
+7. **Every float needs a body callout**. A table or figure never referenced from the text is treated by reviewers as data padding. Add a sentence that cites it and states what it shows.
 
 ## Automation
 
