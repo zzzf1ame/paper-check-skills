@@ -1,0 +1,12 @@
+\documentclass{article}
+\begin{document}
+Intro cites \cite{alpha} then \citep[see][p.3]{beta, gamma}.
+Earlier \citet{alpha} appears again.
+A commented cite % \cite{hidden} must be ignored
+below.
+We refer to Figure~\ref{fig:curve} before Figure~\ref{fig:loss}.
+\begin{figure}[t]\caption{Loss}\label{fig:loss}\end{figure}
+\begin{figure}[t]\caption{Curve}\label{fig:curve}\end{figure}
+Table~\ref{tab:main} shows results.
+\begin{table}[t]\caption{Main}\label{tab:main}\end{table}
+\end{document}
