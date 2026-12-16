@@ -1,5 +1,9 @@
 # paper-check-skills
 
+[![Skills: 8](https://img.shields.io/badge/skills-8-black.svg)](#the-skills)
+[![Companion CLI: paper-check v0.2.0](https://img.shields.io/badge/CLI-paper--check%20v0.2.0-blue.svg)](https://github.com/zzzf1ame/paper-check)
+[![License: MIT](https://img.shields.io/badge/License-MIT-black.svg)](LICENSE)
+
 Agent skills that catch the mistakes publishers and reviewers catch — **before they do**.
 
 Every skill in this pack comes from a real submission incident: a fabricated DOI that neither Crossref nor the DOI registry had ever heard of, a body-text reference TeX hyphenated into `(Ta-ble 2)` that a publisher's search script couldn't see, four claims hung on a source whose abstract never said any of them, a pure count silently converted into "229%" by a careless find-replace. None of these are hypothetical. All of them are detectable in advance.
@@ -39,12 +43,18 @@ Or copy individual skill folders — they are independent. Your agent loads a sk
 
 ## The companion CLI
 
-Two skills (`doi-verify`, `float-check`) have a mechanical core that should not be re-derived every session:
+Three mechanical skills (`doi-verify`, `float-check`, `ref-ordering`) are backed by [paper-check v0.2.0](https://github.com/zzzf1ame/paper-check) so deterministic checks run identically every session:
 
 ```bash
 pip install git+https://github.com/zzzf1ame/paper-check
-pcheck refcheck -f references.bib --strict   # Crossref + doiRA/DataCite fallback + title matching + NO_DOI check
-pcheck floatcheck manuscript.pdf             # caption / callout / searchability per float
+
+# Unified one-command pre-submission gate (PDF + multi-file LaTeX + live DOIs)
+pcheck audit --pdf manuscript.pdf --tex main.tex --bib references.bib --strict
+
+# Or run individual verifiers
+pcheck refcheck -f references.bib --strict   # Crossref + doiRA/DataCite fallback + title match + NO_DOI
+pcheck floatcheck manuscript.pdf             # caption / callout / searchability (incl. IEEE TABLE I, T1 dashes)
+pcheck texcheck main.tex --bib references.bib # multi-file \input, biblatex/natbib, cleveref, float order
 ```
 
 The skills teach the agent the *procedure and the judgment calls*; the CLI guarantees the *deterministic parts* run identically every time.
